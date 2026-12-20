@@ -29,7 +29,9 @@ try {
     $sid = trim((string)($_GET['session'] ?? ''));
     $actor = PayAuth::actor($cfg);
     if ($actor === null) {
-        http_response_code(401);
+        if ($sid !== '') {
+            http_response_code(401);
+        }
         echo PayRenderer::renderLoginGate($sid);
         exit;
     }

@@ -163,14 +163,18 @@ echo json_encode(["ok" => true]);
     $hz = json_decode((string)file_get_contents("http://127.0.0.1:{$payPort}/api.php?op=healthz"), true);
     assertPay(($hz['ok'] ?? false) === true && ($hz['service'] ?? '') === 'oqlos-pay', 'HTTP healthz ok');
 
-    // Unauthenticated / returns 401 + CSP + security headers
+    // Unauthenticated / returns PersonAuth gate + CSP + security headers; unauthenticated session & API return 401
     $ctx = stream_context_create(['http' => ['ignore_errors' => true]]);
     $indexBody = (string)file_get_contents("http://127.0.0.1:{$payPort}/", false, $ctx);
     $hdrs = strtolower(implode("\n", $http_response_header ?? []));
-    assertPay(str_contains($hdrs, '401'), 'unauthenticated index returns 401');
+    assertPay(str_contains($hdrs, '200'), 'unauthenticated root renders PersonAuth login gate with 200');
     assertPay(str_contains($hdrs, 'content-security-policy:'), 'index emits CSP header');
     assertPay(str_contains($hdrs, 'x-frame-options: deny'), 'index emits X-Frame-Options: DENY');
-    assertPay(str_contains($indexBody, 'PersonAuth'), '401 page prompts PersonAuth login');
+    assertPay(str_contains($indexBody, 'PersonAuth'), 'root page prompts PersonAuth login');
+
+    @file_get_contents("http://127.0.0.1:{$payPort}/api.php?op=my-sessions", false, $ctx);
+    $apiHdrs = strtolower(implode("\n", $http_response_header ?? []));
+    assertPay(str_contains($apiHdrs, '401'), 'unauthenticated API returns 401');
 
     // Signed merchant sessions/create via HTTP (matching user PayClient headers)
     $createPayload = json_encode([
