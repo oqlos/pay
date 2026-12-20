@@ -1,0 +1,77 @@
+{
+  "schema": "wellmanifest.project-ssot/v1",
+  "id": "oqlos.pay",
+  "name": "OqlOS Pay Portal (pay.oqlos.com)",
+  "version": "0.1.0",
+  "purpose": "Provider-neutral PersonAuth-authenticated B2B checkout, multi-PSP gateway, and signed HMAC webhook outbox powering payments for pay.oqlos.com and user.oqlos.com.",
+  "placement": {
+    "home": "subactor",
+    "shape": "runtime_service",
+    "runtimeOwner": "subactor",
+    "adopt": [
+      "wellmanifest/project-ssot",
+      "wellmanifest/saas-lifecycle",
+      "wellmanifest/new-project",
+      "wellmanifest/docs",
+      "wellmanifest/logs"
+    ]
+  },
+  "owners": [
+    {
+      "kind": "repository",
+      "id": "github:oqlos/pay"
+    }
+  ],
+  "policy": {
+    "kind": "project_policy",
+    "descriptionIsProjection": true,
+    "readmeAuthority": "generated_from_document",
+    "unknownPolicy": "reject",
+    "effectModel": "propose-only",
+    "analyzerTreatAsDebtUntilInterview": false,
+    "adoptDoesNotImplyHome": true,
+    "forbid": [
+      "treat_readme_as_authority",
+      "treat_analyzer_as_debt",
+      "infer_home_from_adopt",
+      "runtime_service_in_wellmanifest",
+      "crawl_live_repository",
+      "copy_adopted_standard"
+    ],
+    "actions": [
+      { "do": "use_document_as_ssot" },
+      { "do": "map_adopted_standard" },
+      { "do": "record_evidence_digest" }
+    ]
+  },
+  "adopted": [
+    { "standard": "wellmanifest.project-ssot", "relation": "maps-to" },
+    { "standard": "wellmanifest.saas-lifecycle", "relation": "maps-to" },
+    { "standard": "wellmanifest.new-project", "relation": "maps-to" },
+    { "standard": "wellmanifest.docs", "relation": "maps-to" },
+    { "standard": "wellmanifest.logs", "relation": "maps-to" }
+  ],
+  "evidence": [
+    {
+      "id": "governance",
+      "kind": "governance-manifest",
+      "path": ".governance/manifest.json",
+      "precedence": 80,
+      "role": "authority"
+    },
+    {
+      "id": "pay-api",
+      "kind": "other",
+      "path": "app/public/api.php",
+      "precedence": 20,
+      "role": "evidence"
+    }
+  ],
+  "relations": [],
+  "packaging": {
+    "kind": "other",
+    "path": "app/public/index.php"
+  },
+  "questions": [],
+  "conflicts": []
+}

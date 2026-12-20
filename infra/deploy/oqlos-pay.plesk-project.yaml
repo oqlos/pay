@@ -1,0 +1,62 @@
+schema: wellmanifest.plesk/project/v1
+project: oqlos-pay
+owner: github:oqlos/pay
+host: prototypowanie.pl
+subscription:
+  domain: oqlos.com
+  system_user: oqlos.com_xnieydjbaw
+  vault:
+    api_key: "${LOCKERLESS_ENTRY_plesk_runtime}"
+    ftp: ssh-plesk
+domains:
+  - host: pay.oqlos.com
+    kind: subdomain
+    parent: oqlos.com
+    docroot: /var/www/vhosts/oqlos.com/pay.oqlos.com
+    php:
+      enabled: true
+      version: "8.3"
+      handler: plesk-php83-fpm
+    mail:
+      enabled: false
+    tls:
+      method: cli-root
+      san:
+        - pay.oqlos.com
+      challenge: http-01
+      renew: sslit
+    dns:
+      authority: cloudflare-via-plesk
+      module: cloudflaredns
+      records:
+        - A
+extensions:
+  required:
+    - sslit
+    - letsencrypt
+    - cloudflaredns
+  observed:
+    - sslit
+    - letsencrypt
+    - cloudflaredns
+    - dnssec
+release:
+  mode: legacy
+  root: /var/www/vhosts/oqlos.com/pay.oqlos.com
+  web_group: psacln
+monitoring:
+  timer: manual
+  checks:
+    - dns-authoritative
+    - https
+    - tls
+evidence:
+  operation_envelope: schemas/plesk-operation.v1.json
+  receipt_root: .subactor/recovery/
+approvals:
+  root_actions: named-operator
+  change_window: approved-window
+runbooks:
+  tls: docs/ANALYSIS/PLESK_TLS_CERTIFICATE_LIFECYCLE.md
+  ssh: docs/INFORMATION/PLESK_SSH_LAST_RESORT.md
+  dsl: docs/INFORMATION/PLESK_OPERATIONS_DSL.md
