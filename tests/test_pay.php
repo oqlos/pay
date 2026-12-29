@@ -250,6 +250,10 @@ echo json_encode(["ok" => true]);
     assertPay(hash_equals($expectedOutSig, (string)$captured['sig']), 'Outbox X-Oqlos-Pay-Signature matches PayClient contract');
 
     echo "PASS oqlos-pay store, fail-closed PSPs, HMAC merchant API, CSP headers, Stripe webhook, and X-Oqlos-Pay outbox\n";
+
+    $auditRc = 0;
+    passthru(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__DIR__ . '/test_marketplace_settlement_audit.php'), $auditRc);
+    assertPay($auditRc === 0, 'test_marketplace_settlement_audit.php passed');
 } finally {
     if (is_resource($payProc)) {
         proc_terminate($payProc);
